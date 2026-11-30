@@ -4,7 +4,28 @@
 # A photo that is already small and already clean is left untouched, so running this twice changes nothing.
 set -euo pipefail
 MAX=${MAX:-1600}
-find "${1:-mountaineering}" -path '*/photos/*' -type f \
+ROOT=${1:-mountaineering}
+
+# iPhone HEIC/HEIF photos do not display in most browsers: turn each into a JPEG of the same name,
+# delete the original, and point any notes file in the trip folder at the new name.
+if convert -list format | grep -qi '^ *HEIC'; then
+  find "$ROOT" -path '*/photos/*' -type f \( -iname '*.heic' -o -iname '*.heif' \) -print0 |
+  while IFS= read -r -d '' f; do
+    out="${f%.*}.jpg"
+    # the HEIC reader already turns the photo upright, so no -auto-orient here
+    convert "$f[0]" -resize "${MAX}x${MAX}>" +profile '!icc,*' -quality 82 "$out"
+    rm "$f"
+    old=$(basename "$f") new=$(basename "$out")
+    for n in "$(dirname "$(dirname "$f")")"/notes*.md; do
+      [ -f "$n" ] && OLD="$old" NEW="$new" perl -pi -e 's/\Q$ENV{OLD}\E/$ENV{NEW}/g' "$n"
+    done
+    echo "converted: $f -> $out ($(identify -format '%wx%h' "$out"), $(du -h "$out" | cut -f1))"
+  done
+else
+  echo "warning: this ImageMagick cannot read HEIC; HEIC photos are left as they are" >&2
+fi
+
+find "$ROOT" -path '*/photos/*' -type f \
   \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -print0 |
 while IFS= read -r -d '' f; do
   read -r w h < <(identify -format '%w %h\n' "$f[0]")

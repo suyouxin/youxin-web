@@ -1,4 +1,4 @@
-# When photos are added to a trip's photos/ folder, shrink them and commit the small versions back.
+# When photos are added to a trip's photos/ folder, shrink them (HEIC becomes JPEG) and commit the small versions back.
 name: Shrink photos
 on:
   push:
@@ -16,8 +16,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install ImageMagick
-        run: command -v mogrify || (sudo apt-get update && sudo apt-get install -y imagemagick)
+      - name: Install ImageMagick with HEIC support
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick libheif1 libheif-plugin-libde265 || sudo apt-get install -y imagemagick libheif1
+          convert -list format | grep -i heic || echo "no HEIC support"
       - name: Shrink photos
         run: .github/scripts/shrink-photos.sh mountaineering
       - name: Commit the smaller photos
