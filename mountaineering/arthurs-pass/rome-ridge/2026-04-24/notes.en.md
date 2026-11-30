@@ -1,0 +1,13 @@
+I have known about this route since an NZAC course a long time ago, and had always wanted to do it outside the snow season. I did not expect a big autumn snowfall to turn it into winter conditions. Overall it was much harder than I had imagined: mixed snow and rock, many places where I wondered whether I should be on belay, many places that had to be downclimbed, and the technical knife-edge ridge later on was truly not easy either. Good training for the nerves.
+
+I left home a little after 5 am and it was two hours to the car park. The Coral Track has its own car park, room for three cars, a kilometre outside the village. About an hour to the bushline, then a flat, comfortable ridge. I met three kea, said hello and carried on.
+
+Then the first buttress, which can be climbed on the left. I started in microspikes but after a few steps decided to change to crampons. It was genuinely hard, about 5.7 by feel. The ridge after that did not feel especially difficult. Then the crux, the second buttress: about 30 m high by the look of it, and very intimidating. I found a snow gully on the right. It should have been climbed straight up with two axes, but I had only one, so my hand had to stand in for the other. Climbing a buttress without a rope leaves no way back, since downclimbing is much harder than climbing up. Luckily the top of the gully was more or less safe ground, and then it was lunch looking at the Crow Glacier.
+
+After lunch I had to downclimb a snow slope to the col where the ridge meets the Avalanche Peak ridge, then traverse for a while to avoid the steep rocky top before getting back onto the ridge. From there it is a knife-edge almost all the way to where the Crow Hut route joins. My first time on a ridge this sharp and steep. Nerve training again.
+
+Close to Avalanche Peak I had already taken my crampons off, and then another steep rock wall appeared. I had to go around on a snow slope and put them back on. Crampons on rock are miserable, but I did not trust the snow slopes without them. It felt like I put them on and took them off many times that day. Tiring.
+
+Then at last I reached the track, and made the biggest mistake of the day: I missed Scotts Track and went down the Avalanche Peak Track. It nearly finished me off. Below the bushline it is all steep rock steps to jump down; I was tired already and now it was twice as hard. I finally got down to the village, tried to hitch a ride without success, and walked the kilometre back to the car.
+
+To sum up: this really is a mountaineering route. With snow on it, do not go unless you are properly prepared. But I think that next time, with a rope, getting to Low Peak is within reach.

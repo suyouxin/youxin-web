@@ -120,6 +120,7 @@ table.bins .n{text-align:right}
 .gpx:hover{background:var(--fg);color:var(--bg)}
 .gpx small{font-weight:400;opacity:.7}
 .back a{color:var(--muted)}
+.notes{display:flex;flex-direction:column;gap:12px;max-width:72ch;border-top:1px solid var(--rule);padding-top:22px}.notes p,.notes figure,.notes ul{margin:0}.notes div{display:flex;flex-direction:column;gap:12px}.notes h2{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.notes h3{font-family:var(--display);font-weight:600;font-size:16px;margin:8px 0 0}.notes .seg{font-family:var(--body);font-size:13px}.notes a{color:inherit}.notes img{display:block;width:100%;height:auto;border-radius:6px;background:var(--rule)}.notes figcaption{color:var(--muted);font-size:13px;margin-top:6px}.notes p>img{width:auto;max-width:100%;max-height:560px;margin:8px 0}.notes .prow{display:flex;gap:8px;align-items:flex-start;margin:8px 0}.notes .prow img{flex:1 1 0;min-width:0;width:0}@media (max-width:600px){.notes .prow{flex-direction:column}.notes .prow img{width:100%;flex:none}}
 #map.nolbl .lbl{display:none}
 </style>
 </head>
@@ -234,6 +235,12 @@ table.bins .n{text-align:right}
       <p class="note">Times are NZST. Peak positions and heights come from OpenStreetMap. Rome Ridge continues from the high point to Mt Rolleston Low Peak (2212 m), about 900 m to the west-north-west; that part was not climbed.</p>
     </div>
   </div>
+  <section class="notes" id="notes" hidden><h2>Trip notes
+    <span class="seg" id="n-seg" role="group" aria-label="Notes language" hidden><button type="button" id="n-en" aria-pressed="true">English</button><button type="button" id="n-zh" aria-pressed="false" lang="zh-Hans">中文</button></span></h2>
+    <p class="note" id="n-tr" hidden>Translated from the Chinese original.</p>
+    <div id="notes-en" hidden></div>
+    <div id="notes-zh" lang="zh-Hans" hidden></div>
+  </section>
 </div>
 
 <script>
@@ -298,6 +305,46 @@ table.bins .n{text-align:right}
     document.getElementById("cr-otm").hidden=ct.checked;document.getElementById("cr-topo").hidden=!ct.checked;}
   ct.addEventListener("change",basemap);basemap();
   bs.addEventListener("click",function(){mode(true);});bl.addEventListener("click",function(){mode(false);});
+})();
+</script>
+<script id="notes-js">
+// Trip notes: notes.en.md and notes.zh.md beside this page, written in Markdown. Either file may be missing.
+// Supported: paragraphs, ## headings, - lists, **bold**, *italic*, [links](url), and ![caption](photos/file.jpg) on a line of its own.
+(function(){
+  function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  function ok(u){return /^(https:\/\/|[\w.\-\/%]+$)/.test(u)&&u.indexOf("..")<0;}
+  function inline(t){
+    return esc(t).replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g,function(m,a,u){return ok(u)?'<img src="'+u+'" alt="'+a+'" loading="lazy">':m;})
+      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,function(m,a,u){return ok(u)?'<a href="'+u+'">'+a+"</a>":m;})
+      .replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\*([^*]+)\*/g,"<i>$1</i>")
+      .replace(/(?:<img [^>]*>\s*){2,}/g,function(m){return '<span class="prow">'+m.trim()+"</span> ";});
+  }
+  function render(md){
+    return md.replace(/\r/g,"").split(/\n\s*\n/).map(function(b){
+      b=b.trim();if(!b)return "";
+      var m=/^!\[([^\]]*)\]\(([^)\s]+)\)$/.exec(b);
+      if(m&&ok(m[2]))return '<figure><img src="'+esc(m[2])+'" alt="'+esc(m[1])+'" loading="lazy">'+(m[1]?"<figcaption>"+esc(m[1])+"</figcaption>":"")+"</figure>";
+      if(/^#{1,6}\s/.test(b))return "<h3>"+inline(b.replace(/^#+\s*/,""))+"</h3>";
+      if(/^[-*]\s/.test(b))return "<ul>"+b.split("\n").map(function(l){return "<li>"+inline(l.replace(/^[-*]\s+/,""))+"</li>";}).join("")+"</ul>";
+      return "<p>"+inline(b).replace(/\n/g,"<br>")+"</p>";
+    }).join("\n");
+  }
+  function get(lang){return fetch("notes."+lang+".md",{cache:"no-cache"}).then(function(r){return r.ok?r.text():"";}).catch(function(){return "";});}
+  var $=function(id){return document.getElementById(id);};
+  Promise.all([get("en"),get("zh")]).then(function(t){
+    var en=t[0].trim(),zh=t[1].trim();
+    if(!en&&!zh)return;
+    $("notes-en").innerHTML=render(en);$("notes-zh").innerHTML=render(zh);
+    // photos side by side share one height: each takes width in proportion to its shape
+    [].forEach.call(document.querySelectorAll("#notes .prow img"),function(im){
+      function fit(){if(im.naturalHeight)im.style.flexGrow=im.naturalWidth/im.naturalHeight;}
+      im.loading="eager";if(im.complete)fit();else im.addEventListener("load",fit);});
+    function show(l){$("notes-en").hidden=l!=="en";$("notes-zh").hidden=l!=="zh";$("n-tr").hidden=!(l==="en"&&zh);
+      $("n-en").setAttribute("aria-pressed",l==="en");$("n-zh").setAttribute("aria-pressed",l==="zh");}
+    $("n-seg").hidden=!(en&&zh);
+    $("n-en").addEventListener("click",function(){show("en");});$("n-zh").addEventListener("click",function(){show("zh");});
+    show(en?"en":"zh");$("notes").hidden=false;
+  });
 })();
 </script>
 </body>
