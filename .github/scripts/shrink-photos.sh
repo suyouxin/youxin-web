@@ -6,23 +6,11 @@ set -euo pipefail
 MAX=${MAX:-1600}
 ROOT=${1:-mountaineering}
 
-# iPhone HEIC/HEIF photos do not display in most browsers: turn each into a JPEG of the same name,
-# delete the original, and point any notes file in the trip folder at the new name.
-if convert -list format | grep -qi '^ *HEIC'; then
-  find "$ROOT" -path '*/photos/*' -type f \( -iname '*.heic' -o -iname '*.heif' \) -print0 |
-  while IFS= read -r -d '' f; do
-    out="${f%.*}.jpg"
-    # the HEIC reader already turns the photo upright, so no -auto-orient here
-    convert "$f[0]" -resize "${MAX}x${MAX}>" +profile '!icc,*' -quality 82 "$out"
-    rm "$f"
-    old=$(basename "$f") new=$(basename "$out")
-    for n in "$(dirname "$(dirname "$f")")"/notes*.md; do
-      [ -f "$n" ] && OLD="$old" NEW="$new" perl -pi -e 's/\Q$ENV{OLD}\E/$ENV{NEW}/g' "$n"
-    done
-    echo "converted: $f -> $out ($(identify -format '%wx%h' "$out"), $(du -h "$out" | cut -f1))"
-  done
+# iPhone HEIC/HEIF photos do not display in most browsers: turn each into a JPEG first.
+if python3 -c 'import pillow_heif' 2>/dev/null; then
+  MAX=$MAX python3 "$(dirname "$0")/heic-to-jpeg.py" "$ROOT"
 else
-  echo "warning: this ImageMagick cannot read HEIC; HEIC photos are left as they are" >&2
+  echo "warning: pillow-heif is not installed; HEIC photos are left as they are" >&2
 fi
 
 find "$ROOT" -path '*/photos/*' -type f \
